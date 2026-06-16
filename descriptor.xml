@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Bus Lane Priority</name>
+  <author>ScratchyBald</author>
+  <version>1.0.2</version>
+  <assembly>BusLanePriority.dll</assembly>
+  <description>Corrects bus-lane metadata and prioritizes detected bus lanes for buses without forced active-bus repathing or stop-loading changes.</description>
+  <url></url>
+  <tags>Transport;Bus;Traffic;Bus Lane;Public Transport</tags>
+  <enabled>true</enabled>
+  <supportedVersions>
+    <version>1.0</version>
+  </supportedVersions>
+</ModMetaData>
