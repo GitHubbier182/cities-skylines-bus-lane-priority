@@ -1,54 +1,35 @@
 # Bus Lane Priority
 
-Version 1.0.3 bug-fix release for Cities: Skylines.
+Version 1.0.4 for Cities: Skylines.
 
-Standalone Cities: Skylines mod for correcting bus-lane road metadata.
+Bus Lane Priority tunes supported road assets so dedicated bus lanes preserve
+their intended vehicle restrictions and receive a strong vanilla pathfinding
+preference.
 
-The current release manages the starter road profiles documented in
-`ROAD_ASSET_DESIGN.md`:
+On managed roads, the mod:
 
-- `APT Small Two-Way Bus Lane Road`
-- `APT Large Three-Lane Bus Avenue`
-- `APT One-Way Bus Lane Street`
+- converts detected bus lanes to `TransportVehicle / Car / Bus|Trolleybus`;
+- boosts their path speed without forcing active buses to repath;
+- removes only bus and trolleybus permission from eligible general lanes;
+- preserves every other original vehicle type and category permission,
+  including bicycle and city-service access;
+- refreshes the road prefab's derived lane metadata using vanilla-equivalent
+  grouping rules; and
+- restores the captured original lane and road state when the city unloads.
 
-It also applies a generic profile to other loaded road prefabs that expose
-bus/public-transport lanes or bus-lane naming, and rewrites those lanes to
-`TransportVehicle / Car / Bus|Trolleybus` with a strong speed advantage so
-vanilla bus pathfinding treats them as preferred lanes without opening them to
-ordinary traffic. On managed roads where a
-bus-priority lane is actually detected, ordinary vehicle lanes are rewritten to
-exclude bus and trolleybus categories while preserving the other vehicle
-categories already allowed on those lanes.
+The mod does not own vehicle routing, transport-line lifecycle, road
+replacement, stop loading, passenger exchange, or multi-bus stop operation.
+Vanilla continues to calculate routes, and existing buses adopt the tuned
+metadata during normal path recalculation.
 
-This project is intentionally separate from Auto Public Transit. Build and deploy from this folder:
+## Build
 
-```bash
-bash ./build+deploy.sh
-```
+Build `BusLanePriorityMod.csproj` against the Cities: Skylines managed
+assemblies. The public project includes the shared one-time update-notice source
+required by version 1.0.4.
 
-This build adjusts loaded `NetInfo` lane metadata on level load and restores
-the original values on unload. Active buses are not force-repathed; they pick
-up the tuned lane metadata on their normal path recalculations.
+## Support
 
-It does not modify stop loading, passenger exchange, or bus stop queue behavior.
-The experimental multi-bus stop pocket behavior now lives in Stop Stacker under
-`MultipleStopPitLoadingMod`.
-
-## Release Notes
-
-Version 1.0.3 refreshes derived road metadata after lane tuning so ordinary
-traffic stays out of managed bus lanes while buses retain access. It also
-removes obsolete disabled repathing and diagnostic scaffolding without changing
-the accepted lane-tuning behavior.
-
-Version 1.0.2 is a bug-fix update. It adds compatibility, performance and
-stability fixes while keeping forced active-bus repathing, stop loading, bus
-stop stacking, and route automation out of scope.
-
-Version 1.0.1 is a bug-fix update. It restores original road prefab lane
-metadata on level unload and keeps stop loading, bus stop stacking, forced
-active-bus repathing, and route automation out of scope.
-
-Version 1.0.0 was the initial public release. It focused on runtime bus-lane
-metadata correction for bus-lane roads and kept stop loading and route
-automation out of scope.
+Report bugs through the
+[public support form](https://github.com/GitHubbier182/scratchys-cities-skylines-mod-support/issues/new?template=bug_report.yml)
+and include `Player.log` or `output_log.txt`.

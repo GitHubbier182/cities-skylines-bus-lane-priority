@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using ColossalFramework.UI;
 using ICities;
+using ScratchyBald.CitiesSkylines.UI;
 using UnityEngine;
 
 namespace BusLanePriority
@@ -13,6 +15,22 @@ namespace BusLanePriority
 
     public class BusLanePriorityLoading : LoadingExtensionBase
     {
+        private static readonly ReleaseNoticeContent ReleaseNotice = new ReleaseNoticeContent(
+            "BusLanePriority.ShownReleaseNoticeId",
+            "v1.0.4",
+            "Bus Lane Priority 1.0.4",
+            "Clearer update summaries",
+            "Everything added since the released v1.0.3:",
+            "BLP",
+            new[]
+            {
+                "Update summaries now wait their turn and are marked as shown only after appearing on screen.",
+                "General traffic lanes keep their original vehicle and service access while buses use the dedicated lanes."
+            },
+            true,
+            string.Empty,
+            null);
+
         public override void OnLevelLoaded(LoadMode mode)
         {
             base.OnLevelLoaded(mode);
@@ -22,6 +40,7 @@ namespace BusLanePriority
 
             Debug.Log("[BusLanePriority] Enabled. Correcting bus-lane road profiles.");
             BusLanePriorityLaneMetadataTuner.Apply();
+            OneTimeUpdateNoticePanel.ShowIfNeeded(UIView.GetAView(), ReleaseNotice);
         }
 
         public override void OnLevelUnloading()
@@ -29,6 +48,7 @@ namespace BusLanePriority
             base.OnLevelUnloading();
 
             BusLanePriorityLaneMetadataTuner.Restore();
+            OneTimeUpdateNoticePanel.DestroyInstance();
             Debug.Log("[BusLanePriority] Disabled.");
         }
     }
@@ -39,10 +59,6 @@ namespace BusLanePriority
         private static readonly VehicleInfo.VehicleCategoryPart1 BusPriorityLaneCategories =
             VehicleInfo.VehicleCategoryPart1.Bus
             | VehicleInfo.VehicleCategoryPart1.Trolleybus;
-        private static readonly VehicleInfo.VehicleCategoryPart1 GeneralRoadLaneCategories =
-            VehicleInfo.VehicleCategoryPart1.PassengerCar
-            | VehicleInfo.VehicleCategoryPart1.CargoTruck
-            | VehicleInfo.VehicleCategoryPart1.Taxi;
         private static readonly NetInfo.LaneType VehiclePathLaneTypes =
             NetInfo.LaneType.Vehicle
             | NetInfo.LaneType.TransportVehicle;
@@ -113,9 +129,7 @@ namespace BusLanePriority
                         if (!ShouldExcludeBusesFromGeneralLane(lane))
                             continue;
 
-                        lane.m_vehicleType = VehicleInfo.VehicleType.Car;
-                        lane.m_vehicleCategoryPart1 = GeneralRoadLaneCategories;
-                        lane.m_vehicleCategoryPart2 = VehicleInfo.VehicleCategoryPart2.All;
+                        lane.m_vehicleCategoryPart1 &= ~BusPriorityLaneCategories;
 
                         restrictedGeneralLanes++;
                         prefabRestrictedLaneCount++;
@@ -406,15 +420,13 @@ namespace BusLanePriority
             if ((otherLane.m_laneType & laneTypes) == 0)
                 return false;
 
-            if (baseLane.m_vehicleType != VehicleInfo.VehicleType.None
-                && otherLane.m_vehicleType != VehicleInfo.VehicleType.None
+            if (otherLane.m_vehicleType != baseLane.m_vehicleType
                 && (otherLane.m_vehicleType & baseLane.m_vehicleType) == 0)
                 return false;
 
             VehicleInfo.VehicleCategory baseCategory = GetLaneVehicleCategory(baseLane);
             VehicleInfo.VehicleCategory otherCategory = GetLaneVehicleCategory(otherLane);
-            return baseCategory == VehicleInfo.VehicleCategory.None
-                   || otherCategory == VehicleInfo.VehicleCategory.None
+            return otherCategory == baseCategory
                    || (otherCategory & baseCategory) != 0;
         }
 
@@ -600,6 +612,10 @@ namespace BusLanePriority
 
     public static class BusLanePriorityLaneClassifier
     {
+        private static readonly VehicleInfo.VehicleCategoryPart1 BusPriorityLaneCategories =
+            VehicleInfo.VehicleCategoryPart1.Bus
+            | VehicleInfo.VehicleCategoryPart1.Trolleybus;
+
         private static bool HasBusName(NetInfo info)
         {
             string name = info != null ? info.name : null;
@@ -611,6 +627,9 @@ namespace BusLanePriority
             if (lane == null)
                 return false;
 
+            if (lane.m_vehicleType != VehicleInfo.VehicleType.Car)
+                return false;
+
             bool busNamedRoad = HasBusName(info);
             bool transportLane = (lane.m_laneType & NetInfo.LaneType.PublicTransport) != 0
                                  || (lane.m_laneType & NetInfo.LaneType.TransportVehicle) != 0;
@@ -618,8 +637,10 @@ namespace BusLanePriority
             if (busNamedRoad && transportLane)
                 return true;
 
-            if (lane.m_vehicleCategoryPart1 == VehicleInfo.VehicleCategoryPart1.Bus
-                || lane.m_vehicleCategoryPart1 == VehicleInfo.VehicleCategoryPart1.Trolleybus)
+            VehicleInfo.VehicleCategoryPart1 part1 = lane.m_vehicleCategoryPart1;
+            if (part1 != VehicleInfo.VehicleCategoryPart1.None
+                && (part1 & ~BusPriorityLaneCategories) == VehicleInfo.VehicleCategoryPart1.None
+                && lane.m_vehicleCategoryPart2 == VehicleInfo.VehicleCategoryPart2.None)
                 return true;
 
             return false;
