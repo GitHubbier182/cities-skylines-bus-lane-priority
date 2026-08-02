@@ -33,3 +33,22 @@ required by version 1.0.4.
 Report bugs through the
 [public support form](https://github.com/GitHubbier182/scratchys-cities-skylines-mod-support/issues/new?template=bug_report.yml)
 and include `Player.log` or `output_log.txt`.
+
+## Copyright and intellectual property
+
+Copyright © 2026 ScratchyBald. All rights reserved.
+
+This repository is published for source transparency and reference only. No
+licence is granted to copy, modify, compile, distribute, repackage, republish,
+or incorporate its code or documentation into another project without prior
+written permission, except as permitted by applicable law and GitHub's Terms of
+Service.
+
+**Bus Lane Priority** and its associated original branding identify a
+ScratchyBald release. They may not be used in a way that falsely suggests
+authorship, endorsement, or affiliation. Original concepts and functionality
+are claimed only to the extent protected by applicable law.
+
+Cities: Skylines and related marks are the property of their respective owners.
+This independent community modification is not affiliated with or endorsed by
+Colossal Order or Paradox Interactive.
